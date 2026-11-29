@@ -82,8 +82,8 @@ th{color:var(--muted);font-weight:500}
 th:first-child,td:first-child{text-align:left}
 @media (prefers-reduced-motion:reduce){#btn{transition:none}}
 [hidden]{display:none!important}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
-.tabs button{border:0;background:transparent;border-radius:9px;padding:10px;min-height:44px;font:600 14px var(--font-body);color:var(--muted);cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.tabs button{border:0;background:transparent;border-radius:9px;padding:10px 4px;min-height:44px;font:600 13px var(--font-body);color:var(--muted);cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--bg);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
 .pane{display:flex;flex-direction:column;gap:20px}
 body.tab-guia .actions{display:none}
@@ -106,6 +106,12 @@ body.tab-guia .actions{display:none}
 .gbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .primary{background:var(--fg);color:var(--bg);border:0;border-radius:12px;padding:12px 26px;font:600 16px var(--font-body);min-height:48px;cursor:pointer}
 .primary:disabled{opacity:.4}
+.wrow{display:grid;grid-template-columns:64px minmax(0,1fr) 52px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.wrow b{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:var(--grid)}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--c3)}
+#wcount{font-size:36px}
+.safe{color:var(--muted);font-size:13px;text-align:center;max-width:34ch}
 .gnext{color:var(--muted);font-size:13px;min-height:1.4em;text-align:center}
 </style>
 </head>
@@ -120,6 +126,7 @@ body.tab-guia .actions{display:none}
   <nav class="tabs" role="tablist" aria-label="Modo">
     <button type="button" role="tab" id="tabMedir" aria-selected="true">Medir</button>
     <button type="button" role="tab" id="tabGuia" aria-selected="false">Ciclo guiado</button>
+    <button type="button" role="tab" id="tabWh" aria-selected="false">Wim Hof</button>
   </nav>
 
   <div class="pane" id="pMedir">
@@ -197,14 +204,44 @@ body.tab-guia .actions{display:none}
       <svg id="gprev" viewBox="0 0 300 70" role="img" aria-label="Forma de um ciclo guiado"></svg>
     </section>
 
+  </div>
+
+  <div class="pane" id="pWh" hidden>
+    <div class="stage">
+      <div class="status" aria-live="polite"><div class="phase"><span class="dot" id="wdot"></span><span id="wname">Pronto</span></div></div>
+      <div class="orbwrap"><div class="orb" id="worb"></div><div class="gcount" id="wcount">–</div></div>
+      <div class="gnext" id="wsub"></div>
+      <div class="gbtns">
+        <button class="primary" id="wstart" type="button">Iniciar</button>
+        <button class="primary" id="wend" type="button" hidden>Respirar</button>
+        <button class="ghost" id="wpause" type="button" hidden>Pausar</button>
+        <button class="ghost" id="wstop" type="button" hidden>Parar</button>
+      </div>
+      <div class="safe">Faça sentado ou deitado. Nunca na água, dirigindo ou em pé. Pare se sentir tontura forte.</div>
+    </div>
+
     <section class="panel">
+      <h2>Tempo de apneia por rodada</h2>
+      <div id="wres"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Sessão</h2>
+      <div class="row"><span class="nm">Rodadas</span><div class="step"><button type="button" data-t="wr" data-d="-1" aria-label="Diminuir Rodadas">−</button><input id="wr" type="text" inputmode="decimal" step="1" min="1" max="10" aria-label="Rodadas"><span class="u"></span><button type="button" data-t="wr" data-d="1" aria-label="Aumentar Rodadas">+</button></div></div>
+      <div class="row"><span class="nm">Respirações por rodada</span><div class="step"><button type="button" data-t="wn" data-d="-1" aria-label="Diminuir Respirações por rodada">−</button><input id="wn" type="text" inputmode="decimal" step="5" min="5" max="60" aria-label="Respirações por rodada"><span class="u"></span><button type="button" data-t="wn" data-d="1" aria-label="Aumentar Respirações por rodada">+</button></div></div>
+      <div class="row"><span class="nm">Segundos por respiração</span><div class="step"><button type="button" data-t="wt" data-d="-1" aria-label="Diminuir Segundos por respiração">−</button><input id="wt" type="text" inputmode="decimal" step="0.2" min="0.8" max="10" aria-label="Segundos por respiração"><span class="u"></span><button type="button" data-t="wt" data-d="1" aria-label="Aumentar Segundos por respiração">+</button></div></div>
+      <div class="row"><span class="nm">Recuperação (segurar cheio)</span><div class="step"><button type="button" data-t="wh" data-d="-1" aria-label="Diminuir Recuperação em segundos">−</button><input id="wh" type="text" inputmode="decimal" step="5" min="5" max="60" aria-label="Recuperação em segundos"><span class="u"></span><button type="button" data-t="wh" data-d="1" aria-label="Aumentar Recuperação em segundos">+</button></div></div>
+      <div class="sum" id="wsum"></div>
+    </section>
+  </div>
+
+    <section class="panel" id="pCues" hidden>
       <h2>Aviso para trocar de fase</h2>
       <label class="sw"><input type="checkbox" id="snd" checked><span>Som suave e curto</span></label>
       <label class="sw"><input type="checkbox" id="vib" checked><span>Vibração curta</span></label>
       <div class="sub" id="vibnote"></div>
       <div style="margin-top:10px"><button class="ghost" id="gtest" type="button">Testar aviso</button></div>
     </section>
-  </div>
 </main>
 
 <script>
@@ -422,14 +459,17 @@ body.tab-guia .actions{display:none}
   }
 
   /* abas */
-  function showTab(g){
-    $('pMedir').hidden=g;$('pGuia').hidden=!g;
-    $('tabMedir').setAttribute('aria-selected',String(!g));$('tabGuia').setAttribute('aria-selected',String(g));
-    document.body.classList.toggle('tab-guia',g);
-    if(g)gPreview();
+  function showTab(t){
+    var map={medir:'pMedir',guia:'pGuia',wh:'pWh'},tabs={medir:'tabMedir',guia:'tabGuia',wh:'tabWh'};
+    Object.keys(map).forEach(function(k){$(map[k]).hidden=k!==t;$(tabs[k]).setAttribute('aria-selected',String(k===t))});
+    $('pCues').hidden=t==='medir';
+    document.body.classList.toggle('tab-guia',t!=='medir');
+    if(t==='guia')gPreview();
+    if(t==='wh')wSum();
   }
-  $('tabMedir').addEventListener('click',function(){showTab(false)});
-  $('tabGuia').addEventListener('click',function(){showTab(true)});
+  $('tabMedir').addEventListener('click',function(){showTab('medir')});
+  $('tabGuia').addEventListener('click',function(){showTab('guia')});
+  $('tabWh').addEventListener('click',function(){showTab('wh')});
 
   /* ciclo guiado */
   var GK='ritmo-guia-v1',gd=[4,4,6,2],gLimit=10,gRun=false,gDone=false,gIdx=0,gStart=0,gCycles=0,gPausedAt=null,gPaused=0;
@@ -473,7 +513,7 @@ body.tab-guia .actions{display:none}
     b.addEventListener('click',function(){
       var inp=$(b.getAttribute('data-t')),st=+inp.getAttribute('step'),mn=+inp.getAttribute('min'),mx=+inp.getAttribute('max');
       var v=Math.round((num(inp.value)+st*(+b.getAttribute('data-d')))*10)/10;
-      inp.value=fnum(Math.min(mx,Math.max(mn,v)));gPreview();gSave();
+      inp.value=fnum(Math.min(mx,Math.max(mn,v)));inp.dispatchEvent(new Event('input',{bubbles:true}));
     });
   });
 
@@ -494,7 +534,7 @@ body.tab-guia .actions{display:none}
   $('gtest').addEventListener('click',function(){cue(0);setTimeout(function(){cue(2)},700)});
 
   function gclock(){return (gPausedAt!=null?gPausedAt:Date.now())-gPaused}
-  function gLock(on){ids.concat(['n']).forEach(function(id){$(id).disabled=on});document.querySelectorAll('.step button').forEach(function(b){b.disabled=on})}
+  function gLock(on){ids.concat(['n']).forEach(function(id){$(id).disabled=on});document.querySelectorAll('#pGuia .step button').forEach(function(b){b.disabled=on})}
   function gButtons(){
     $('gstart').hidden=gRun;$('gpause').hidden=!gRun;$('gstop').hidden=!gRun;
     $('gpause').textContent=gPausedAt!=null?'Continuar':'Pausar';
@@ -547,6 +587,98 @@ body.tab-guia .actions{display:none}
   }
   gPreview();
 
+  /* Wim Hof */
+  var WK='ritmo-wh-v1',wc={r:3,n:30,t:1.8,h:15},wRes=[],wCur=[];
+  try{var ws=JSON.parse(localStorage.getItem(WK)||'null');if(ws){
+    if(ws.c){wc.r=ws.c.r||3;wc.n=ws.c.n||30;wc.t=ws.c.t||1.8;wc.h=ws.c.h||15}
+    if(Array.isArray(ws.res))wRes=ws.res.filter(function(v){return isFinite(v)})}}catch(e){}
+  var wmap={wr:'r',wn:'n',wt:'t',wh:'h'};
+  Object.keys(wmap).forEach(function(id){$(id).value=fnum(wc[wmap[id]])});
+  function wSave(){try{localStorage.setItem(WK,JSON.stringify({c:wc,res:wRes}))}catch(e){}}
+  function clampv(v,a,b){return Math.min(b,Math.max(a,v))}
+  function wRead(){
+    wc.r=clampv(Math.round(num($('wr').value)),1,10);wc.n=clampv(Math.round(num($('wn').value)),5,60);
+    wc.t=clampv(Math.round(num($('wt').value)*10)/10,0.8,10);wc.h=clampv(Math.round(num($('wh').value)),5,60);
+  }
+  function wSum(){
+    wRead();$('wsum').innerHTML='Respiração rápida: <b>'+fnum(+(wc.n*wc.t).toFixed(1))+' s</b> por rodada · <b>'+(60/wc.t).toFixed(0)+'</b> respirações por minuto';
+  }
+  Object.keys(wmap).forEach(function(id){$(id).addEventListener('input',function(){wSum();wSave()})});
+  function fms(ms){var t=Math.floor(ms/1000);return Math.floor(t/60)+':'+(t%60<10?'0':'')+(t%60)}
+  function wShowRes(){
+    var a=(wRun||wDone)?wCur:wRes,el=$('wres');
+    if(!a.length){el.innerHTML='<div class="empty">Os tempos aparecem aqui depois da primeira rodada.</div>';return}
+    var mx=Math.max.apply(null,a),h='';
+    a.forEach(function(v,i){h+='<div class="wrow"><span>Rodada '+(i+1)+'</span><div class="bar"><i style="width:'+(v/mx*100).toFixed(0)+'%"></i></div><b>'+fms(v)+'</b></div>'});
+    var avg=a.reduce(function(x,y){return x+y},0)/a.length;
+    el.innerHTML=h+'<div class="sub">Melhor '+fms(mx)+' · Média '+fms(avg)+((wRun||wDone)?'':' · Última sessão')+'</div>';
+  }
+  var wRun=false,wDone=false,wStage='breath',wRound=1,wStart=0,wB=0,wPausedAt=null,wPaused=0;
+  function wclock(){return (wPausedAt!=null?wPausedAt:Date.now())-wPaused}
+  function wLock(on){Object.keys(wmap).forEach(function(id){$(id).disabled=on});document.querySelectorAll('#pWh .step button').forEach(function(b){b.disabled=on})}
+  $('wstart').addEventListener('click',function(){
+    wRead();wRun=true;wDone=false;wCur=[];wRound=1;wStage='breath';wB=0;wPaused=0;wPausedAt=null;wStart=wclock();
+    wLock(true);cue(0);wake();wShowRes();
+  });
+  $('wpause').addEventListener('click',function(){
+    if(!wRun)return;
+    if(wPausedAt==null)wPausedAt=Date.now();else{wPaused+=Date.now()-wPausedAt;wPausedAt=null}
+  });
+  $('wstop').addEventListener('click',function(){
+    wRun=false;wDone=false;wPausedAt=null;wLock(false);
+    if(wCur.length){wRes=wCur.slice();wSave()}
+    wShowRes();
+  });
+  $('wend').addEventListener('click',function(){
+    if(!wRun||wStage!=='hold'||wPausedAt!=null)return;
+    var now=wclock();wCur.push(now-wStart);wStage='rec';wStart=now;cue(0);wShowRes();
+  });
+  function wFinish(){
+    wRun=false;wDone=true;wPausedAt=null;wLock(false);wRes=wCur.slice();wSave();wShowRes();
+    beep(523.25,.15,.1);setTimeout(function(){beep(659.25,.25,.1)},200);vib([60,80,60]);
+  }
+  function wStep(){
+    if(!wRun||wPausedAt!=null)return;
+    var now=wclock(),el=now-wStart;
+    if(wStage==='breath'){
+      var T=wc.t*1000,b=Math.floor(el/T);
+      if(b>=wc.n){wStage='hold';wStart=now;cue(3);return}
+      if(b!==wB){wB=b;beep(FREQ[0],.1,.07);vib([20])}
+    }else if(wStage==='rec'&&el>=wc.h*1000){
+      if(wRound>=wc.r){wFinish();return}
+      wRound++;wStage='breath';wStart+=wc.h*1000;wB=0;cue(2);
+    }
+  }
+  setInterval(wStep,50);
+  function sh(id,v){var k='h'+id;if(gl[k]!==v){gl[k]=v;$(id).hidden=v}}
+  function wRender(){
+    if($('pWh').hidden)return;
+    var scale=.45,pc='--muted',name='Pronto',count='–',sub='';
+    if(wDone){name='Sessão concluída';pc='--c2';sub=wCur.length+(wCur.length===1?' rodada feita':' rodadas feitas')}
+    if(wRun){
+      var now=wclock(),el=now-wStart;
+      if(wStage==='breath'){
+        var T=wc.t*1000,b=Math.min(wc.n-1,Math.floor(el/T)),ph=(el-b*T)/T;
+        var up=ph<.5;scale=up?.45+.55*ease(ph*2):1-.55*ease((ph-.5)*2);
+        pc=up?'--c0':'--c2';name='Respiração rápida';count=(b+1)+'/'+wc.n;
+        sub=(up?'Inspire':'Expire')+' · Rodada '+wRound+' de '+wc.r;
+      }else if(wStage==='hold'){
+        pc='--c3';name='Segure sem ar';count=fms(el);scale=.45;
+        sub='Quando precisar respirar, toque em Respirar.';
+      }else{
+        pc='--c1';name='Respire fundo e segure';scale=1;count=String(Math.max(0,Math.ceil((wc.h*1000-el)/1000)));
+        sub=wRound<wc.r?'Depois solte e comece a rodada '+(wRound+1)+'.':'Última rodada. Depois solte o ar.';
+      }
+      if(wPausedAt!=null){name='Em pausa';pc='--muted'}
+    }
+    $('worb').style.transform='scale('+scale.toFixed(3)+')';
+    $('worb').style.setProperty('--pc','var('+pc+')');$('wdot').style.setProperty('--pc','var('+pc+')');
+    st('wname',name);st('wcount',count);st('wsub',sub);
+    sh('wstart',wRun);sh('wpause',!wRun);sh('wstop',!wRun);sh('wend',!(wRun&&wStage==='hold'));
+    st('wpause',wPausedAt!=null?'Continuar':'Pausar');
+  }
+  wSum();wShowRes();
+
   /* loop de interface */
   var lastP=-2;
   function tick(){
@@ -561,7 +693,7 @@ body.tab-guia .actions{display:none}
       $('hint').textContent=pz?'O tempo está parado. Toque em Continuar para seguir de onde parou.':pp<0?'Aperte e segure o botão enquanto inspira.':PH[pp].hint;
     }
     $('timer').textContent=c?fmt(now-c.t0):'0,0';
-    gRender();
+    gRender();wRender();
     drawWave(now);
     requestAnimationFrame(tick);
   }
