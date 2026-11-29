@@ -37,12 +37,12 @@ body.paused #btn{opacity:.5}
 .status{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .phase{display:flex;align-items:center;gap:8px;font:600 18px var(--font-display)}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--pc,var(--muted))}
-.timer{font:700 64px/1.05 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.timer small{font-size:22px;color:var(--muted);font-weight:500;margin-left:4px}
+.timer{font:700 40px/1.05 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.timer small{font-size:15px;color:var(--muted);font-weight:500;margin-left:4px}
 .stage{display:flex;flex-direction:column;align-items:center;gap:12px}
-#btn{width:min(72vw,240px);aspect-ratio:1;border-radius:50%;border:10px solid var(--pc,var(--line));
+#btn{width:min(44vw,168px);aspect-ratio:1;border-radius:50%;border:8px solid var(--pc,var(--line));
   background:color-mix(in srgb,var(--pc,var(--line)) 12%,var(--surface));
-  font:600 19px/1.25 var(--font-display);padding:0 22px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;
+  font:600 16px/1.25 var(--font-display);padding:0 14px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;
   -webkit-touch-callout:none;transition:transform .08s,background .12s}
 #btn.down{transform:scale(.96);background:color-mix(in srgb,var(--pc,var(--line)) 34%,var(--surface))}
 .hint{color:var(--muted);text-align:center;min-height:2.9em;max-width:30ch}
@@ -57,6 +57,9 @@ canvas{display:block;width:100%;height:210px}
 .hero{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .hero b{font:700 56px/1 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .hero span{color:var(--muted)}
+.hero2{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:6px}
+.hero2 b{font:700 30px/1 var(--font-display);font-variant-numeric:tabular-nums}
+.hero2 span{color:var(--muted);font-size:13px}
 .sub{color:var(--muted);font-size:13px;margin-top:4px}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .tile{border-top:1px solid var(--line);padding-top:8px;min-width:0}
@@ -111,6 +114,7 @@ th:first-child,td:first-child{text-align:left}
   <section class="panel">
     <h2>Frequência</h2>
     <div class="hero"><b id="bpm">–</b><span>respirações por minuto</span></div>
+    <div class="hero2"><b id="hz">–</b><span>Hz (ciclos por segundo)</span></div>
     <div class="sub" id="bpmSub">Termine um ciclo completo para ver a frequência.</div>
     <div class="tiles">
       <div class="tile"><div class="l">Ciclos completos</div><div class="v" id="nCyc">0</div></div>
@@ -131,7 +135,7 @@ th:first-child,td:first-child{text-align:left}
     <details>
       <summary>Ver tabela</summary>
       <div class="tblwrap"><table>
-        <thead><tr><th>Ciclo</th><th>Insp.</th><th>Cheio</th><th>Exp.</th><th>Vazio</th><th>Total</th><th>/min</th></tr></thead>
+        <thead><tr><th>Ciclo</th><th>Insp.</th><th>Cheio</th><th>Exp.</th><th>Vazio</th><th>Total</th><th>/min</th><th>Hz</th></tr></thead>
         <tbody id="tbody"></tbody>
       </table></div>
     </details>
@@ -223,6 +227,7 @@ th:first-child,td:first-child{text-align:left}
     }
     return out;
   }
+  function hzf(ms){return (1000/ms).toFixed(3).replace('.',',')}
   function avg(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:0}
 
   function onData(){
@@ -230,7 +235,7 @@ th:first-child,td:first-child{text-align:left}
     $('nCyc').textContent=n;
     if(n){
       var rec=cy.slice(-5),bpm=60000/avg(rec.map(function(c){return c.tot}));
-      $('bpm').textContent=bpm.toFixed(1).replace('.',',');
+      $('bpm').textContent=bpm.toFixed(1).replace('.',',');$('hz').textContent=(bpm/60).toFixed(3).replace('.',',');
       $('bpmSub').textContent='Média dos últimos '+rec.length+(rec.length>1?' ciclos':' ciclo')+'. Último ciclo: '+(60000/cy[n-1].tot).toFixed(1).replace('.',',')+' por minuto.';
       $('avgCyc').innerHTML=fmt(avg(cy.map(function(c){return c.tot})))+'<small>s</small>';
       for(var k=0;k<4;k++)$('a'+k).innerHTML=fmt(avg(cy.map(function(c){return c.d[k]})))+'<small>s</small>';
@@ -239,7 +244,7 @@ th:first-child,td:first-child{text-align:left}
       var tt=cy[n-1].t0+cy[n-1].tot-cy[0].t0,m=Math.floor(tt/60000),s=Math.round((tt%60000)/1000);
       $('total').textContent=m+':'+(s<10?'0':'')+s;
     }else{
-      $('bpm').textContent='–';$('bpmSub').textContent='Termine um ciclo completo para ver a frequência.';
+      $('bpm').textContent='–';$('hz').textContent='–';$('bpmSub').textContent='Termine um ciclo completo para ver a frequência.';
       ['avgCyc','a0','a1','a2','a3','ie','total'].forEach(function(id){$(id).textContent='–'});
     }
     pb.disabled=!segs.length;
@@ -272,7 +277,7 @@ th:first-child,td:first-child{text-align:left}
     });
     el.innerHTML=h+'</svg>';
     var c=cy.filter(function(x){return x.n===selN})[0]||cy[cy.length-1];
-    $('readout').innerHTML='<b>Ciclo '+c.n+'</b> · '+fmt(c.tot)+' s · '+(60000/c.tot).toFixed(1).replace('.',',')+' por minuto<br>'+
+    $('readout').innerHTML='<b>Ciclo '+c.n+'</b> · '+fmt(c.tot)+' s · '+(60000/c.tot).toFixed(1).replace('.',',')+' por minuto · '+hzf(c.tot)+' Hz<br>'+
       c.d.map(function(d,k){return SHORT[k]+' <b>'+fmt(d)+' s</b>'}).join(' · ');
   }
   $('bars').addEventListener('click',function(e){
@@ -281,7 +286,7 @@ th:first-child,td:first-child{text-align:left}
   });
   function renderTable(cy){
     $('tbody').innerHTML=cy.slice().reverse().map(function(c){
-      return '<tr><td>'+c.n+'</td>'+c.d.map(function(d){return '<td>'+fmt(d)+'</td>'}).join('')+'<td>'+fmt(c.tot)+'</td><td>'+(60000/c.tot).toFixed(1).replace('.',',')+'</td></tr>';
+      return '<tr><td>'+c.n+'</td>'+c.d.map(function(d){return '<td>'+fmt(d)+'</td>'}).join('')+'<td>'+fmt(c.tot)+'</td><td>'+(60000/c.tot).toFixed(1).replace('.',',')+'</td><td>'+hzf(c.tot)+'</td></tr>';
     }).join('');
   }
   if(window.ResizeObserver)new ResizeObserver(function(){renderBars(cycles())}).observe($('bars'));
